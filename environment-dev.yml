@@ -11,7 +11,7 @@ dependencies:
   - zeromq
   - zeromq-static
   - cppzmq
-  - xeus>=6,<7
+  - xeus>=7,<8
   - OpenSSL 
   - libopenssl-static
   - nlohmann_json=3.12.0

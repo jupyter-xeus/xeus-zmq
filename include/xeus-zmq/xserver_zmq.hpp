@@ -21,7 +21,7 @@
 namespace xeus
 {
     class xserver_zmq_impl;
-    
+   
     class XEUS_ZMQ_API xserver_zmq : public xserver
     {
     public:

@@ -133,8 +133,8 @@ set(XEUS_ZMQ_HEADERS
     ${XEUS_ZMQ_INCLUDE_DIR}/xeus-zmq/xclient_zmq.hpp
     ${XEUS_ZMQ_INCLUDE_DIR}/xeus-zmq/xcontrol_default_runner.hpp
     ${XEUS_ZMQ_INCLUDE_DIR}/xeus-zmq/xcontrol_runner.hpp
-    ${XEUS_ZMQ_INCLUDE_DIR}/xeus-zmq/xdap_tcp_client.hpp
-    ${XEUS_ZMQ_INCLUDE_DIR}/xeus-zmq/xdebugger_base.hpp
+    ${XEUS_ZMQ_INCLUDE_DIR}/xeus-zmq/xdap_event_manager_zmq.hpp
+    ${XEUS_ZMQ_INCLUDE_DIR}/xeus-zmq/xdebugger_zmq.hpp
     ${XEUS_ZMQ_INCLUDE_DIR}/xeus-zmq/xeus-zmq.hpp
     ${XEUS_ZMQ_INCLUDE_DIR}/xeus-zmq/xhandshake_client_zmq.hpp
     ${XEUS_ZMQ_INCLUDE_DIR}/xeus-zmq/xmiddleware.hpp
@@ -166,12 +166,10 @@ set(XEUS_ZMQ_SOURCES
     ${XEUS_ZMQ_SOURCE_DIR}/common/xzmq_context.cpp
     ${XEUS_ZMQ_SOURCE_DIR}/common/xzmq_serializer.cpp
     ${XEUS_ZMQ_SOURCE_DIR}/common/xzmq_serializer.hpp
-    ${XEUS_ZMQ_SOURCE_DIR}/debugger/xdap_tcp_client.cpp
-    ${XEUS_ZMQ_SOURCE_DIR}/debugger/xdap_tcp_client_impl.cpp
-    ${XEUS_ZMQ_SOURCE_DIR}/debugger/xdap_tcp_client_impl.hpp
-    ${XEUS_ZMQ_SOURCE_DIR}/debugger/xdebugger_base.cpp
-    ${XEUS_ZMQ_SOURCE_DIR}/debugger/xdebugger_middleware.cpp
-    ${XEUS_ZMQ_SOURCE_DIR}/debugger/xdebugger_middleware.hpp
+    ${XEUS_ZMQ_SOURCE_DIR}/debugger/xdap_event_manager_zmq.cpp
+    ${XEUS_ZMQ_SOURCE_DIR}/debugger/xdap_event_publisher.cpp
+    ${XEUS_ZMQ_SOURCE_DIR}/debugger/xdap_event_publisher.hpp
+    ${XEUS_ZMQ_SOURCE_DIR}/debugger/xdebugger_zmq.cpp
     ${XEUS_ZMQ_SOURCE_DIR}/server/xcontrol_default_runner.cpp
     ${XEUS_ZMQ_SOURCE_DIR}/server/xcontrol_runner.cpp
     ${XEUS_ZMQ_SOURCE_DIR}/server/xcontrol.hpp
