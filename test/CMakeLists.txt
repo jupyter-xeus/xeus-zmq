@@ -52,8 +52,43 @@ endif()
 find_package(doctest REQUIRED)
 find_package(Threads)
 
-find_program(PYTEST  
-    NAMES pytest-3 pytest py.test-3 py.test REQUIRED)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
+set(XEUS_ZMQ_REQUIRED_PYTHON_MODULES
+    pytest
+    jupyter_kernel_test
+    jupyter_client
+    zmq
+)
+set(XEUS_ZMQ_MISSING_PYTHON_MODULES "")
+foreach(_py_module IN LISTS XEUS_ZMQ_REQUIRED_PYTHON_MODULES)
+    execute_process(
+        COMMAND "${Python3_EXECUTABLE}" -c
+            "import importlib, sys; m = importlib.import_module(sys.argv[1]); v = getattr(m, '__version__', ''); print(v if isinstance(v, str) else '')"
+            "${_py_module}"
+        RESULT_VARIABLE _py_module_result
+        OUTPUT_VARIABLE _py_module_version
+        ERROR_QUIET
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    if (_py_module_result EQUAL 0)
+        if (_py_module_version)
+            message(STATUS "Found Python3 module ${_py_module} (version ${_py_module_version})")
+        else ()
+            message(STATUS "Found Python3 module ${_py_module}")
+        endif ()
+    else ()
+        message(STATUS "Could NOT find Python3 module ${_py_module}")
+        list(APPEND XEUS_ZMQ_MISSING_PYTHON_MODULES "${_py_module}")
+    endif ()
+endforeach ()
+
+if (XEUS_ZMQ_MISSING_PYTHON_MODULES)
+    string(JOIN ", " _xeus_zmq_missing_modules_str ${XEUS_ZMQ_MISSING_PYTHON_MODULES})
+    message(FATAL_ERROR
+        "Missing required Python3 module(s) for xeus-zmq tests: ${_xeus_zmq_missing_modules_str}. "
+        "Install the missing module(s) for ${Python3_EXECUTABLE} or configure with -DXEUS_ZMQ_BUILD_TESTS=OFF.")
+endif ()
 
 if(nlohmann_json_FOUND)
     # Version up to 3.1.2 export the target `nlohmann_json`
@@ -98,7 +133,7 @@ configure_file(
     COPYONLY)
 
 add_test(NAME test_kernel
-    COMMAND ${PYTEST} test_kernel.py)
+    COMMAND "${Python3_EXECUTABLE}" -m pytest test_kernel.py)
 set_tests_properties(test_kernel
     PROPERTIES
     ENVIRONMENT "JUPYTER_PATH=${CMAKE_CURRENT_BINARY_DIR}")
@@ -128,7 +163,7 @@ configure_file(
     COPYONLY)
 
 add_test(NAME test_kernel_control
-    COMMAND ${PYTEST} test_kernel_control.py)
+    COMMAND "${Python3_EXECUTABLE}" -m pytest test_kernel_control.py)
 set_tests_properties(test_kernel_control
     PROPERTIES
     ENVIRONMENT "JUPYTER_PATH=${CMAKE_CURRENT_BINARY_DIR}")
@@ -158,7 +193,7 @@ configure_file(
     COPYONLY)
 
 add_test(NAME test_kernel_shell
-    COMMAND ${PYTEST} test_kernel_shell.py)
+    COMMAND "${Python3_EXECUTABLE}" -m pytest test_kernel_shell.py)
 set_tests_properties(test_kernel_shell
     PROPERTIES
     ENVIRONMENT "JUPYTER_PATH=${CMAKE_CURRENT_BINARY_DIR}")
