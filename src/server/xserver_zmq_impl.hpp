@@ -57,6 +57,7 @@ namespace xeus
         void send_shell(xmessage message);
         void send_control(xmessage message);
         std::optional<xmessage> send_stdin(xmessage message);
+        void set_stdin_cancellation(std::function<bool()> cancelled);
         void publish(xpub_message message, channel c);
 
         void abort_queue(const listener& l, long polling_interval);
@@ -65,6 +66,8 @@ namespace xeus
         zmq::multipart_t serialize_iopub(xpub_message&& msg);
 
     private:
+
+        bool wait_stdin();
 
         zmq::socket_t m_shell;
         zmq::socket_t m_controller;
@@ -87,6 +90,8 @@ namespace xeus
         nl::json::error_handler_t m_error_handler;
 
         bool m_request_stop;
+
+        std::function<bool()> m_stdin_cancelled;
     };
 }
 

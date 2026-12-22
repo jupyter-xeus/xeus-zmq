@@ -207,6 +207,16 @@ target_compile_features(test_handshake PRIVATE cxx_std_17)
 
 add_test(NAME test_handshake COMMAND ./test_handshake)
 
+# test_stdin_cancellation
+# =======================
+
+add_executable(test_stdin_cancellation test_stdin_cancellation.cpp)
+target_link_libraries(test_stdin_cancellation PRIVATE ${xeus-zmq_TARGET} ${CPPZMQ_TARGET_NAME} Threads::Threads)
+target_compile_features(test_stdin_cancellation PRIVATE cxx_std_17)
+
+add_test(NAME test_stdin_cancellation COMMAND ./test_stdin_cancellation)
+set_tests_properties(test_stdin_cancellation PROPERTIES TIMEOUT 60)
+
 if (UNIX)
 
     # Test_kernel_ipc

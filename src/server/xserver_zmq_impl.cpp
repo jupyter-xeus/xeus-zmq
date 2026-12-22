@@ -7,6 +7,8 @@
 * The full license is in the file LICENSE, distributed with this software. *
 ****************************************************************************/
 
+#include <cerrno>
+#include <chrono>
 #include <iostream>
 
 #include "xhandshaking.hpp"
@@ -159,20 +161,84 @@ namespace xeus
 
     std::optional<xmessage> xserver_zmq_impl::send_stdin(xmessage message)
     {
+        const std::string request_id = message.header().value("msg_id", "");
         zmq::multipart_t wire_msg = xzmq_serializer::serialize(std::move(message), *p_auth, m_error_handler);
-        wire_msg.send(m_stdin);
-        zmq::multipart_t wire_reply;
-	      // Block until a response to the input request is received.
-        wire_reply.recv(m_stdin);
-        try
+
+        // Drop the replies to requests that were cancelled.
+        zmq::multipart_t stale;
+        while (stale.recv(m_stdin, ZMQ_DONTWAIT))
         {
-            return xzmq_serializer::deserialize(wire_reply, *p_auth);
         }
-        catch (std::exception& e)
+
+        wire_msg.send(m_stdin);
+
+        // Block until a response to the input request is received, or the
+        // request is cancelled.
+        while (wait_stdin())
         {
-            std::cerr << e.what() << std::endl;
+            zmq::multipart_t wire_reply;
+            wire_reply.recv(m_stdin);
+            try
+            {
+                xmessage reply = xzmq_serializer::deserialize(wire_reply, *p_auth);
+
+                // A late reply to a cancelled request. Clients may leave the
+                // parent header empty.
+                const nl::json& parent = reply.parent_header();
+                const std::string parent_id = parent.is_object() ? parent.value("msg_id", "") : "";
+                if (!parent_id.empty() && parent_id != request_id)
+                {
+                    continue;
+                }
+
+                return reply;
+            }
+            catch (std::exception& e)
+            {
+                std::cerr << e.what() << std::endl;
+                return std::nullopt;
+            }
         }
         return std::nullopt;
+    }
+
+    void xserver_zmq_impl::set_stdin_cancellation(std::function<bool()> cancelled)
+    {
+        m_stdin_cancelled = std::move(cancelled);
+    }
+
+    // Waits for a message on the stdin channel. Returns false if the request is
+    // cancelled first.
+    bool xserver_zmq_impl::wait_stdin()
+    {
+        const auto timeout = std::chrono::milliseconds(m_stdin_cancelled ? 100 : -1);
+        zmq::pollitem_t items[] = { { m_stdin, 0, ZMQ_POLLIN, 0 } };
+
+        while (true)
+        {
+            try
+            {
+                zmq::poll(items, 1, timeout);
+            }
+            catch (const zmq::error_t& e)
+            {
+                // A signal, which may be the interrupt.
+                if (e.num() != EINTR)
+                {
+                    throw;
+                }
+                items[0].revents = 0;
+            }
+
+            if (items[0].revents & ZMQ_POLLIN)
+            {
+                return true;
+            }
+            if (m_stdin_cancelled && m_stdin_cancelled())
+            {
+                return false;
+            }
+        }
     }
 
     void xserver_zmq_impl::publish(xpub_message message, channel)

@@ -73,6 +73,11 @@ namespace xeus
         p_impl->send_control(std::move(msg));
     }
 
+    void xserver_zmq::set_stdin_cancellation(std::function<bool()> cancelled)
+    {
+        p_impl->set_stdin_cancellation(std::move(cancelled));
+    }
+
     ///////////////////////////////////////////////
     // Implementation of xserver virtual methods //
     ///////////////////////////////////////////////

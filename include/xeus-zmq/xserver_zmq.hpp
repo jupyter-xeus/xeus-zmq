@@ -10,6 +10,7 @@
 #ifndef XEUS_SERVER_ZMQ_HPP
 #define XEUS_SERVER_ZMQ_HPP
 
+#include <functional>
 #include <optional>
 
 #include "xeus/xeus_context.hpp"
@@ -49,6 +50,14 @@ namespace xeus
         std::optional<message_channel> poll_channels(long timeout);
         void send_shell_message(xmessage msg);
         void send_control_message(xmessage msg);
+
+        // Sets a function that tells whether to stop waiting for the reply to
+        // an input request, for instance because the user interrupted the
+        // execution. It is called repeatedly while waiting, in the thread that
+        // sent the request. The input handler is not called for a cancelled
+        // request, and a reply that comes later is ignored. Without it, input
+        // requests wait until they get a reply.
+        void set_stdin_cancellation(std::function<bool()> cancelled);
 
     private:
 
